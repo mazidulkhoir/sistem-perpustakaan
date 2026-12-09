@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistem Informasi Perpustakaan Kampus</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+    <style>
+        .login-card { width: 100%; max-width: 440px; padding: 1.75rem; }
+        .tab-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1.25rem; }
+        .tab-btn { padding: 0.6rem; border: 1px solid var(--border-color); background: var(--bg-page); border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; }
+        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .form-field { margin-bottom: 1rem; }
+        .form-field label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.35rem; }
+        .helper-box { font-size: 0.8rem; color: var(--text-muted); background: var(--bg-page); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 1rem; }
+    </style>
+</head>
+<body class="login-page">
+    <div class="card login-card">
+        <div style="margin-bottom: 1.25rem;">
+            <h1 style="margin: 0 0 0.25rem; font-size: 1.35rem;">Masuk PerpusKampus</h1>
+            <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted);">Login Anggota (NIM/NIP) untuk pinjam/kembalikan buku atau Admin/Petugas untuk dashboard.</p>
+        </div>
+
+        <div id="loginAlert" class="alert alert-danger" hidden style="margin-bottom: 1rem;"></div>
+
+        <div class="tab-switch" role="tablist">
+            <button type="button" class="tab-btn active" id="tabAnggota" data-mode="anggota">Anggota</button>
+            <button type="button" class="tab-btn" id="tabAdmin" data-mode="admin">Admin / Petugas</button>
+        </div>
+
+        <form id="loginForm">
+            <div id="anggotaFields">
+                <div class="form-field">
+                    <label for="nomorInduk">NIM / NIP Anggota</label>
+                    <input type="text" id="nomorInduk" placeholder="Contoh: 2301001 atau 19850412">
+                </div>
+                <div class="helper-box">
+                    <strong>Contoh Anggota (anggota + mahasiswas/dosens):</strong><br>
+                    NIM <code>2301001</code> (Rina Kusuma - Mahasiswa)<br>
+                    NIP <code>19850412</code> (Dr. Hendra Wijaya - Dosen)
+                </div>
+            </div>
+
+            <div id="adminFields" hidden>
+                <div class="form-field">
+                    <label for="adminUsername">Username</label>
+                    <input type="text" id="adminUsername" placeholder="admin">
+                </div>
+                <div class="form-field">
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword" placeholder="123">
+                </div>
+                <div class="helper-box">
+                    <strong>Contoh Users (role: admin / petugas):</strong><br>
+                    Username <code>admin</code> / password <code>123</code> (role: <code>admin</code>)<br>
+                    Username <code>petugas1</code> / password <code>123</code> (role: <code>petugas</code>)
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk</button>
+        </form>
+
+        <div style="margin-top: 1rem; text-align: center;">
+            <a href="index.html" style="font-size: 0.86rem;">&larr; Kembali ke Beranda</a>
+        </div>
+    </div>
+
+    <script>
+        const tabAnggota = document.getElementById('tabAnggota');
+        const tabAdmin = document.getElementById('tabAdmin');
+        const anggotaFields = document.getElementById('anggotaFields');
+        const adminFields = document.getElementById('adminFields');
+        const loginForm = document.getElementById('loginForm');
+        const loginAlert = document.getElementById('loginAlert');
+
+        let activeMode = 'anggota';
+
+        const anggotaData = [
+            { id: 1, nama: 'Rina Kusuma', email: 'rina.kusuma@kampus.ac.id', status: 'aktif', tipe: 'Mahasiswa', nim: '2301001' },
+            { id: 2, nama: 'Dr. Hendra Wijaya', email: 'hendra.wijaya@kampus.ac.id', status: 'aktif', tipe: 'Dosen', nip: '19850412' }
+        ];
+
+        const usersData = [
+            { id: 1, username: 'admin', password: '123', role: 'admin' },
+            { id: 2, username: 'petugas1', password: '123', role: 'petugas' }
+        ];
+
+        function setMode(mode) {
+            activeMode = mode;
+            loginAlert.hidden = true;
+            const isAnggota = mode === 'anggota';
+            tabAnggota.classList.toggle('active', isAnggota);
+            tabAdmin.classList.toggle('active', !isAnggota);
+            anggotaFields.hidden = !isAnggota;
+            adminFields.hidden = isAnggota;
+        }
+
+        tabAnggota.addEventListener('click', () => setMode('anggota'));
+        tabAdmin.addEventListener('click', () => setMode('admin'));
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            loginAlert.hidden = true;
+
+            if (activeMode === 'anggota') {
+                const kode = document.getElementById('nomorInduk').value.trim();
+                const found = anggotaData.find((a) => a.nim === kode || a.nip === kode);
+                if (!found) {
+                    loginAlert.textContent = 'NIM/NIP tidak ditemukan. Gunakan 2301001 atau 19850412.';
+                    loginAlert.hidden = false;
+                    return;
+                }
+                if (found.status !== 'aktif') {
+                    loginAlert.textContent = 'Status keanggotaan sedang nonaktif.';
+                    loginAlert.hidden = false;
+                    return;
+                }
+                localStorage.setItem('perpus_session', JSON.stringify({
+                    loginType: 'anggota',
+                    anggota_id: found.id,
+                    nama: found.nama,
+                    tipe: found.tipe,
+                    kode_identitas: found.nim || found.nip
+                }));
+                window.location.href = 'index.html?view=portal#portalAnggota';
+            } else {
+                const u = document.getElementById('adminUsername').value.trim();
+                const p = document.getElementById('adminPassword').value;
+                const user = usersData.find((item) => item.username === u && item.password === p);
+                if (!user) {
+                    loginAlert.textContent = 'Username atau password salah.';
+                    loginAlert.hidden = false;
+                    return;
+                }
+                localStorage.setItem('perpus_session', JSON.stringify({
+                    loginType: 'staff',
+                    user_id: user.id,
+                    username: user.username,
+                    role: user.role
+                }));
+                window.location.href = 'dashboard.html';
+            }
+        });
+    </script>
+</body>
+</html>
