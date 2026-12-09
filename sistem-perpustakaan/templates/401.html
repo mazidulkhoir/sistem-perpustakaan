@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>401 Akses Ditolak - Sistem Perpustakaan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+    <div class="error-page-card">
+        <span class="error-code">401</span>
+        <h1>Akses Memerlukan Login Admin</h1>
+        <p>Halaman ini dilindungi. Silakan masuk menggunakan akun administrator terlebih dahulu untuk melanjutkan.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('login') }}" class="btn btn-primary">Login Admin</a>
+            <a href="{{ url_for('index') }}" class="btn btn-outline">Kembali ke Beranda</a>
+        </div>
+    </div>
+</body>
+</html>

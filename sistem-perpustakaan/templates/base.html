@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistem Informasi Perpustakaan Kampus{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="admin-body">
+    <div class="app-shell">
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <aside class="sidebar" id="appSidebar" aria-label="Navigasi Utama">
+            <div class="sidebar-brand">
+                <div class="brand-badge" aria-hidden="true">📚</div>
+                <div class="brand-text">
+                    <strong>PerpusKampus</strong>
+                    <span>Sistem Informasi PBO</span>
+                </div>
+                <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup menu">&times;</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <p class="nav-section-label">Menu Utama</p>
+                <ul>
+                    <li class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                        <a href="{{ url_for('dashboard') }}">
+                            <span class="nav-icon" aria-hidden="true">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="{% if request.endpoint and request.endpoint.startswith('buku_') %}active{% endif %}">
+                        <a href="{{ url_for('buku_list') }}">
+                            <span class="nav-icon" aria-hidden="true">📖</span>
+                            <span>Data Buku</span>
+                        </a>
+                    </li>
+                    <li class="{% if request.endpoint and request.endpoint.startswith('anggota_') %}active{% endif %}">
+                        <a href="{{ url_for('anggota_list') }}">
+                            <span class="nav-icon" aria-hidden="true">👥</span>
+                            <span>Data Anggota</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <p class="nav-section-label">Sirkulasi &amp; Laporan</p>
+                <ul>
+                    <li class="{% if request.endpoint and request.endpoint.startswith('peminjaman_') %}active{% endif %}">
+                        <a href="{{ url_for('peminjaman_list') }}">
+                            <span class="nav-icon" aria-hidden="true">📤</span>
+                            <span>Peminjaman</span>
+                        </a>
+                    </li>
+                    <li class="{% if request.endpoint and request.endpoint.startswith('pengembalian_') %}active{% endif %}">
+                        <a href="{{ url_for('pengembalian_list') }}">
+                            <span class="nav-icon" aria-hidden="true">📥</span>
+                            <span>Pengembalian</span>
+                        </a>
+                    </li>
+                    <li class="{% if request.endpoint == 'riwayat_page' %}active{% endif %}">
+                        <a href="{{ url_for('riwayat_page') }}">
+                            <span class="nav-icon" aria-hidden="true">🧾</span>
+                            <span>Riwayat Transaksi</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <p class="nav-section-label">Portal</p>
+                <ul>
+                    <li>
+                        <a href="{{ url_for('index') }}">
+                            <span class="nav-icon" aria-hidden="true">🏠</span>
+                            <span>Beranda Publik</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('logout') }}" data-confirm="Apakah Anda yakin ingin keluar dari sesi admin?">
+                            <span class="nav-icon" aria-hidden="true">🚪</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-pill">
+                    <div class="user-avatar" aria-hidden="true">{{ (session.get('username', 'A')[:1])|upper }}</div>
+                    <div class="user-meta">
+                        <strong>{{ session.get('username', 'Admin') }}</strong>
+                        <span>Administrator</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-toggle-btn" id="sidebarToggleBtn" aria-label="Buka menu navigasi">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <div>
+                        <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
+                        <p class="topbar-subtitle">{% block page_subtitle %}Sistem Informasi Perpustakaan Kampus{% endblock %}</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    {% block topbar_actions %}{% endblock %}
+                    <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">Lihat Beranda</a>
+                </div>
+            </header>
+
+            <main class="main-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    <div class="flash-stack" id="flashStack" aria-live="polite">
+                      {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category in ('error', 'danger') else ('success' if category == 'success' else 'info') }}" data-flash-category="{{ category }}">
+                            <span class="alert-text">{{ message }}</span>
+                            <button type="button" class="alert-close" aria-label="Tutup notifikasi">&times;</button>
+                        </div>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; 2026 Sistem Informasi Perpustakaan Kampus &bull; Proyek Akhir PBO</span>
+                <span>Aturan aktif: Maks. 2 buku &bull; Durasi 7 hari &bull; Denda Rp200/buku/hari</span>
+            </footer>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="modal-overlay" id="confirmModal" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+            <h3 id="confirmModalTitle">Konfirmasi Tindakan</h3>
+            <p id="confirmModalMessage">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="confirmModalCancel">Batal</button>
+                <button type="button" class="btn btn-danger" id="confirmModalOk">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

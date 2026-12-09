@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 Halaman Tidak Ditemukan - Sistem Perpustakaan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+    <div class="error-page-card">
+        <span class="error-code">404</span>
+        <h1>Halaman Tidak Ditemukan</h1>
+        <p>Maaf, alamat halaman yang Anda tuju tidak tersedia atau telah dipindahkan.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Kembali ke Beranda</a>
+            {% if session.get('user_id') and session.get('role') == 'admin' %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Buka Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

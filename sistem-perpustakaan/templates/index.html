@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda - Sistem Informasi Perpustakaan Kampus</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body class="public-body">
+    <header class="public-navbar">
+        <div class="container nav-inner">
+            <a href="#beranda" class="public-brand">
+                <span class="brand-badge" aria-hidden="true">📚</span>
+                <div>
+                    <strong>PerpusKampus</strong>
+                    <small>Sistem Informasi Perpustakaan</small>
+                </div>
+            </a>
+
+            <button type="button" class="public-menu-btn" id="publicMenuBtn" aria-label="Buka navigasi">
+                <span></span><span></span><span></span>
+            </button>
+
+            <nav class="public-nav-links" id="publicNavLinks" aria-label="Menu Beranda">
+                <a href="#beranda" class="nav-link" id="navBerandaLink">Beranda</a>
+                <a href="#katalog" class="nav-link">Katalog Buku</a>
+                <a href="#layanan" class="nav-link" id="navLayananLink">Layanan &amp; Aturan</a>
+                <a href="login.html" id="navLoginBtn" class="btn btn-primary btn-sm">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-section" id="beranda">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <span class="hero-pill">Proyek Akhir PBO &bull; Skema SQLAlchemy (8 Tabel)</span>
+                    <h1>Kelola Koleksi, Anggota, dan Sirkulasi Buku Kampus Lebih Cepat &amp; Akurat</h1>
+                    <p>
+                        Terhubung dengan struktur tabel <code>users</code>, <code>anggota</code> (<code>mahasiswas</code> &amp; <code>dosens</code>), <code>books</code>, <code>loans</code>, <code>loan_details</code>, dan <code>returns</code> untuk simulasi langsung di Go Live.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="login.html" class="btn btn-primary btn-lg">Login Anggota / Admin</a>
+                        <a href="#katalog" class="btn btn-outline btn-lg">Jelajahi Katalog Buku</a>
+                    </div>
+                </div>
+
+                <div class="hero-summary-card">
+                    <h3>Ringkasan Perpustakaan</h3>
+                    <div class="hero-stats-grid">
+                        <div class="hero-stat-item">
+                            <span class="hero-stat-value" id="statTotalBuku">0</span>
+                            <span class="hero-stat-label">Judul Buku (books)</span>
+                        </div>
+                        <div class="hero-stat-item">
+                            <span class="hero-stat-value" id="statTotalTersedia">0</span>
+                            <span class="hero-stat-label">Total Stok</span>
+                        </div>
+                        <div class="hero-stat-item">
+                            <span class="hero-stat-value" id="statTotalAnggota">2</span>
+                            <span class="hero-stat-label">Anggota Aktif</span>
+                        </div>
+                        <div class="hero-stat-item">
+                            <span class="hero-stat-value" id="statPeminjamanAktif">0</span>
+                            <span class="hero-stat-label">Loans Aktif</span>
+                        </div>
+                    </div>
+                    <div class="hero-rule-note">
+                        <strong>Ketentuan Peminjaman:</strong> Maksimal 2 buku aktif per anggota, durasi 7 hari, denda keterlambatan Rp200/hari.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block" id="portalAnggota" hidden>
+            <div class="container">
+                <div class="card panel-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2 id="anggotaGreeting">Portal Peminjaman &amp; Pengembalian Anggota</h2>
+                            <p id="anggotaKuotaInfo">Maksimal 2 buku aktif &bull; Durasi 7 hari &bull; Denda Rp200/hari</p>
+                        </div>
+                        <button type="button" id="logoutAnggotaBtn" class="btn btn-outline btn-sm">Logout</button>
+                    </div>
+
+                    <div id="anggotaAlert" class="alert alert-info" hidden style="margin-bottom: 1rem;"></div>
+
+                    <h3 style="margin: 0 0 0.75rem; font-size: 1.05rem;">Daftar Transaksi (loans, loan_details &amp; returns)</h3>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Loan ID</th>
+                                    <th>Judul Buku</th>
+                                    <th>Tgl Pinjam / Jatuh Tempo</th>
+                                    <th>Status / Returns</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pinjamanAnggotaBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block" id="katalog">
+            <div class="container">
+                <div class="section-header">
+                    <div>
+                        <h2>Katalog Buku Perpustakaan</h2>
+                        <p>Data mengacu pada tabel <code>books</code>. Klik <strong>Pinjam Buku</strong> untuk meminjam buku.</p>
+                    </div>
+                </div>
+
+                <form class="filter-bar card" id="publicCatalogFilterForm">
+                    <div class="filter-group filter-grow">
+                        <label for="publicSearchInput" class="sr-only">Cari buku</label>
+                        <input type="text" id="publicSearchInput" name="q" placeholder="Cari judul, penulis, penerbit, atau kategori...">
+                    </div>
+                    <div class="filter-group">
+                        <label for="publicCategorySelect" class="sr-only">Filter kategori</label>
+                        <select id="publicCategorySelect" name="kategori">
+                            <option value="">Semua Kategori</option>
+                            <option value="Pemrograman">Pemrograman</option>
+                            <option value="Basis Data">Basis Data</option>
+                            <option value="Jaringan">Jaringan</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">Cari</button>
+                        <button type="button" id="resetCatalogBtn" class="btn btn-secondary">Reset</button>
+                    </div>
+                </form>
+
+                <div class="catalog-grid" id="publicCatalogGrid"></div>
+
+                <div class="empty-state card" id="catalogEmptyState" hidden>
+                    <div class="empty-icon" aria-hidden="true">📭</div>
+                    <h3>Tidak Ada Koleksi Buku Ditemukan</h3>
+                    <p>Tidak ditemukan buku yang sesuai dengan kata kunci atau kategori yang dipilih.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block section-alt" id="layanan">
+            <div class="container">
+                <div class="section-header">
+                    <div>
+                        <h2>Struktur Data &amp; Aturan Bisnis</h2>
+                        <p>Selaras dengan skema migrasi <code>0cef566d2c0c_initial_database_schema.py</code> dan <code>models_db.py</code>.</p>
+                    </div>
+                </div>
+
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon" aria-hidden="true">📖</div>
+                        <h3>Tabel books</h3>
+                        <p>Menyimpan <code>judul</code>, <code>penulis</code>, <code>penerbit</code>, <code>kategori</code>, dan <code>stok</code>.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon" aria-hidden="true">🎓</div>
+                        <h3>Joined Table Inheritance</h3>
+                        <p>Tabel induk <code>anggota</code> (<code>nama</code>, <code>email</code>, <code>status</code>) berelasi dengan <code>mahasiswas</code> (<code>nim</code>) dan <code>dosens</code> (<code>nip</code>).</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon" aria-hidden="true">⏳</div>
+                        <h3>Tabel loans &amp; loan_details</h3>
+                        <p>Mencatat <code>tanggal_pinjam</code>, <code>tanggal_jatuh_tempo</code>, <code>status</code> (<code>dipinjam</code>/<code>selesai</code>), dan detail <code>book_id</code> + <code>jumlah_buku</code>.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon" aria-hidden="true">💳</div>
+                        <h3>Tabel returns</h3>
+                        <p>Mencatat <code>loan_id</code> (unik), <code>tanggal_kembali</code>, <code>hari_terlambat</code>, dan <code>total_denda</code> (tarif Rp200/hari).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="public-footer">
+        <div class="container footer-inner">
+            <p>&copy; 2026 Sistem Informasi Perpustakaan Kampus &bull; Proyek Akhir PBO</p>
+            <div class="footer-links">
+                <a href="#beranda">Beranda</a>
+                <a href="#katalog">Katalog</a>
+                <a href="login.html">Login</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Sistem Informasi Perpustakaan Kampus</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+</head>
+<body class="admin-body">
+    <div class="app-shell">
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <aside class="sidebar" id="appSidebar" aria-label="Navigasi Utama">
+            <div class="sidebar-brand">
+                <div class="brand-badge" aria-hidden="true">📚</div>
+                <div class="brand-text">
+                    <strong>PerpusKampus</strong>
+                    <span>Sistem Informasi PBO</span>
+                </div>
+                <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Tutup menu">&times;</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <p class="nav-section-label">Menu Utama</p>
+                <ul>
+                    <li class="active" id="navDashItem">
+                        <a href="#topDashboard">
+                            <span class="nav-icon" aria-hidden="true">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li id="navBooksItem">
+                        <a href="#dataBooksSection">
+                            <span class="nav-icon" aria-hidden="true">📖</span>
+                            <span>Data Books</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="login.html">
+                            <span class="nav-icon" aria-hidden="true">👥</span>
+                            <span>Portal Anggota</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <p class="nav-section-label">Portal</p>
+                <ul>
+                    <li>
+                        <a href="index.html">
+                            <span class="nav-icon" aria-hidden="true">🏠</span>
+                            <span>Beranda Publik</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="login.html" id="adminLogoutLink">
+                            <span class="nav-icon" aria-hidden="true">🚪</span>
+                            <span>Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-pill">
+                    <div class="user-avatar" aria-hidden="true" id="staffAvatar">A</div>
+                    <div class="user-meta">
+                        <strong id="staffName">Admin Perpus</strong>
+                        <span id="staffRole">role: admin</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="app-main" id="topDashboard">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-toggle-btn" id="sidebarToggleBtn" aria-label="Buka menu navigasi">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <div>
+                        <h1 class="topbar-title">Dashboard Admin</h1>
+                        <p class="topbar-subtitle">Data dari struktur skema: anggota, mahasiswas, dosens, books, loans, loan_details &amp; returns</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <a href="index.html" class="btn btn-ghost btn-sm">Lihat Beranda</a>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <section class="stats-grid" aria-label="Statistik Utama">
+                    <article class="stat-card stat-card-blue">
+                        <div class="stat-icon" aria-hidden="true">📖</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Books</span>
+                            <strong class="stat-value" id="dashTotalBuku">3</strong>
+                            <small class="stat-sub" id="dashTotalEksemplar">7 total stok</small>
+                        </div>
+                    </article>
+
+                    <article class="stat-card stat-card-emerald">
+                        <div class="stat-icon" aria-hidden="true">👥</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Anggota</span>
+                            <strong class="stat-value" id="dashTotalAnggota">2</strong>
+                            <small class="stat-sub">Mahasiswa &amp; Dosen</small>
+                        </div>
+                    </article>
+
+                    <article class="stat-card stat-card-amber">
+                        <div class="stat-icon" aria-hidden="true">📤</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Loans Aktif</span>
+                            <strong class="stat-value" id="dashPinjamanAktif">1</strong>
+                            <small class="stat-sub" id="dashTerlambat">0 loans terlambat</small>
+                        </div>
+                    </article>
+
+                    <article class="stat-card stat-card-indigo">
+                        <div class="stat-icon" aria-hidden="true">💳</div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Returns / Denda</span>
+                            <strong class="stat-value" id="dashTotalDenda">Rp0</strong>
+                            <small class="stat-sub" id="dashReturnsCount">0 catatan returns</small>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="dashboard-panels">
+                    <div class="card panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Transaksi Loans &amp; Loan Details</h2>
+                                <p>Sinkron dengan peminjaman dan pengembalian di Go Live</p>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Loan ID</th>
+                                        <th>Anggota</th>
+                                        <th>Book (loan_details)</th>
+                                        <th>Jatuh Tempo</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashLoansBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card panel-card">
+                        <div class="panel-header">
+                            <div>
+                                <h2>Stok Books Menipis / Habis</h2>
+                                <p>Buku dengan stok &le; 2 pada tabel books</p>
+                            </div>
+                        </div>
+
+                        <ul class="mini-list" id="dashLowStockList"></ul>
+                    </div>
+                </section>
+
+                <section class="card panel-card" id="dataBooksSection" style="margin-top: 1.5rem;">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Data Books (Tabel <code>books</code>)</h2>
+                            <p>Kelola data buku langsung di dashboard tanpa keluar halaman</p>
+                        </div>
+                    </div>
+
+                    <form id="addBookForm" class="filter-bar" style="margin-bottom: 1rem;">
+                        <div class="filter-group filter-grow">
+                            <input type="text" id="bookJudul" placeholder="Judul buku" required>
+                        </div>
+                        <div class="filter-group">
+                            <input type="text" id="bookPenulis" placeholder="Penulis" required>
+                        </div>
+                        <div class="filter-group">
+                            <input type="text" id="bookPenerbit" placeholder="Penerbit" required>
+                        </div>
+                        <div class="filter-group">
+                            <input type="text" id="bookKategori" placeholder="Kategori (ketik sendiri)" required>
+                        </div>
+                        <div class="filter-group" style="max-width: 110px;">
+                            <input type="number" id="bookStok" min="0" value="3" placeholder="Stok" required>
+                        </div>
+                        <div class="filter-actions">
+                            <button type="submit" class="btn btn-primary btn-sm">+ Tambah</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Judul</th>
+                                    <th>Penulis</th>
+                                    <th>Penerbit</th>
+                                    <th>Kategori</th>
+                                    <th>Stok</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashBooksBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; 2026 Sistem Informasi Perpustakaan Kampus &bull; Proyek Akhir PBO</span>
+                <span>Tarif denda: Rp200/hari &bull; Durasi: 7 hari &bull; Maks: 2 loans aktif</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="../static/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('adminLogoutLink')?.addEventListener('click', () => {
+                localStorage.removeItem('perpus_session');
+            });
+
+            const navDashItem = document.getElementById('navDashItem');
+            const navBooksItem = document.getElementById('navBooksItem');
+            navBooksItem?.querySelector('a')?.addEventListener('click', () => {
+                navDashItem?.classList.remove('active');
+                navBooksItem?.classList.add('active');
+            });
+            navDashItem?.querySelector('a')?.addEventListener('click', () => {
+                navBooksItem?.classList.remove('active');
+                navDashItem?.classList.add('active');
+            });
+
+            const session = JSON.parse(localStorage.getItem('perpus_session') || 'null');
+            if (session && session.loginType === 'staff') {
+                if (document.getElementById('staffName')) document.getElementById('staffName').textContent = session.username;
+                if (document.getElementById('staffRole')) document.getElementById('staffRole').textContent = `role: ${session.role}`;
+                if (document.getElementById('staffAvatar')) document.getElementById('staffAvatar').textContent = session.username.charAt(0).toUpperCase();
+            }
+
+            const DB_KEY = 'perpus_db_go_live';
+            const db = JSON.parse(localStorage.getItem(DB_KEY) || '{}');
+            const anggota = db.anggota || [];
+            const books = db.books || [];
+            const loans = db.loans || [];
+            const loanDetails = db.loan_details || [];
+            const returns = db.returns || [];
+
+            const renderDashboard = () => {
+                const totalStok = books.reduce((s, b) => s + (b.stok || 0), 0);
+                const aktifLoans = loans.filter((l) => l.status === 'dipinjam');
+                const todayStr = new Date().toISOString().slice(0, 10);
+                const terlambatCount = aktifLoans.filter((l) => l.tanggal_jatuh_tempo < todayStr).length;
+                const totalDenda = returns.reduce((s, r) => s + (r.total_denda || 0), 0);
+
+                if (document.getElementById('dashTotalBuku')) document.getElementById('dashTotalBuku').textContent = String(books.length);
+                if (document.getElementById('dashTotalEksemplar')) document.getElementById('dashTotalEksemplar').textContent = `${totalStok} total stok`;
+                if (document.getElementById('dashTotalAnggota')) document.getElementById('dashTotalAnggota').textContent = String(anggota.length);
+                if (document.getElementById('dashPinjamanAktif')) document.getElementById('dashPinjamanAktif').textContent = String(aktifLoans.length);
+                if (document.getElementById('dashTerlambat')) document.getElementById('dashTerlambat').textContent = `${terlambatCount} loans terlambat`;
+                if (document.getElementById('dashTotalDenda')) document.getElementById('dashTotalDenda').textContent = `Rp${totalDenda.toLocaleString('id-ID')}`;
+                if (document.getElementById('dashReturnsCount')) document.getElementById('dashReturnsCount').textContent = `${returns.length} catatan returns`;
+
+                const loansBody = document.getElementById('dashLoansBody');
+                if (loansBody) {
+                    loansBody.innerHTML = '';
+                    loans.forEach((l) => {
+                        const member = anggota.find((a) => a.id === l.anggota_id);
+                        const detail = loanDetails.find((d) => d.loan_id === l.id);
+                        const book = books.find((b) => b.id === (detail ? detail.book_id : null));
+                        const isTelat = l.status === 'dipinjam' && l.tanggal_jatuh_tempo < todayStr;
+                        const badge = l.status !== 'dipinjam'
+                            ? '<span class="badge badge-success">selesai</span>'
+                            : isTelat
+                                ? '<span class="badge badge-danger">terlambat</span>'
+                                : '<span class="badge badge-warning">dipinjam</span>';
+
+                        loansBody.innerHTML += `
+                            <tr>
+                                <td>#${l.id}</td>
+                                <td><strong>${member ? member.nama : `Anggota #${l.anggota_id}`}</strong></td>
+                                <td>${book ? book.judul : '-'} ${detail ? `(qty: ${detail.jumlah_buku})` : ''}</td>
+                                <td>${l.tanggal_jatuh_tempo}</td>
+                                <td>${badge}</td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                const lowList = document.getElementById('dashLowStockList');
+                if (lowList) {
+                    lowList.innerHTML = '';
+                    books.filter((b) => b.stok <= 2).forEach((b) => {
+                        const badge = b.stok === 0
+                            ? '<span class="badge badge-danger">Habis (0)</span>'
+                            : `<span class="badge badge-warning">Sisa ${b.stok}</span>`;
+                        lowList.innerHTML += `
+                            <li class="mini-list-item">
+                                <div>
+                                    <strong>${b.judul}</strong>
+                                    <small>${b.penulis} &bull; ${b.kategori}</small>
+                                </div>
+                                ${badge}
+                            </li>
+                        `;
+                    });
+                }
+
+                const booksBody = document.getElementById('dashBooksBody');
+                if (booksBody) {
+                    booksBody.innerHTML = '';
+                    books.forEach((b) => {
+                        booksBody.innerHTML += `
+                            <tr>
+                                <td>#${b.id}</td>
+                                <td><strong>${b.judul}</strong></td>
+                                <td>${b.penulis}</td>
+                                <td>${b.penerbit}</td>
+                                <td><span class="badge badge-neutral">${b.kategori}</span></td>
+                                <td><strong>${b.stok}</strong></td>
+                                <td>
+                                    <button type="button" class="btn btn-secondary btn-sm btn-stok" data-id="${b.id}" data-delta="-1">-</button>
+                                    <button type="button" class="btn btn-primary btn-sm btn-stok" data-id="${b.id}" data-delta="1">+</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+
+                    booksBody.querySelectorAll('.btn-stok').forEach((btn) => {
+                        btn.addEventListener('click', () => {
+                            const id = Number(btn.getAttribute('data-id'));
+                            const delta = Number(btn.getAttribute('data-delta'));
+                            const target = books.find((item) => item.id === id);
+                            if (!target) return;
+                            target.stok = Math.max(0, (target.stok || 0) + delta);
+                            db.books = books;
+                            localStorage.setItem(DB_KEY, JSON.stringify(db));
+                            renderDashboard();
+                        });
+                    });
+                }
+            };
+
+            document.getElementById('addBookForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const judul = document.getElementById('bookJudul').value.trim();
+                const penulis = document.getElementById('bookPenulis').value.trim();
+                const penerbit = document.getElementById('bookPenerbit').value.trim();
+                const kategori = document.getElementById('bookKategori').value.trim();
+                const stok = Math.max(0, Number(document.getElementById('bookStok').value) || 0);
+                if (!judul || !penulis || !penerbit || !kategori) return;
+
+                const nextId = Math.max(0, ...books.map((b) => Number(b.id) || 0)) + 1;
+                books.push({ id: nextId, judul, penulis, penerbit, kategori, stok });
+                db.books = books;
+                localStorage.setItem(DB_KEY, JSON.stringify(db));
+                e.target.reset();
+                document.getElementById('bookStok').value = '3';
+                renderDashboard();
+            });
+
+            renderDashboard();
+        });
+    </script>
+</body>
+</html>
